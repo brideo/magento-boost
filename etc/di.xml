@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!--
+        bin/magento boost:install / boost:update / boost:mcp / boost:list-skills / boost:index-rules.
+        The MCP config written by boost:install runs bin/magento boost:mcp. The same commands also exist
+        without the Magento bootstrap in bin/magento-boost (set mcp.standalone in boost.json to make
+        agents use it), and each MCP tool call runs in a fresh process through that binary.
+    -->
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="upturnStudioBoostInstall" xsi:type="object">UpturnStudio\Boost\Console\Command\InstallCommand</item>
+                <item name="upturnStudioBoostUpdate" xsi:type="object">UpturnStudio\Boost\Console\Command\UpdateCommand</item>
+                <item name="upturnStudioBoostMcp" xsi:type="object">UpturnStudio\Boost\Console\Command\McpCommand</item>
+                <item name="upturnStudioBoostListSkills" xsi:type="object">UpturnStudio\Boost\Console\Command\ListSkillsCommand</item>
+                <item name="upturnStudioBoostIndexRules" xsi:type="object">UpturnStudio\Boost\Console\Command\IndexRulesCommand</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <virtualType name="UpturnStudio\Boost\Logger\BrowserHandler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/browser.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="UpturnStudio\Boost\Logger\BrowserLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">browser</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="browser" xsi:type="object">UpturnStudio\Boost\Logger\BrowserHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="UpturnStudio\Boost\Controller\BrowserLogs\Index">
+        <arguments>
+            <argument name="logger" xsi:type="object">UpturnStudio\Boost\Logger\BrowserLogger</argument>
+        </arguments>
+    </type>
+</config>

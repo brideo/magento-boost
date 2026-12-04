@@ -1,0 +1,27 @@
+{
+    "name": "upturnstudio/magento-boost",
+    "description": "Magento Boost: AI guidelines, agent skills and a local MCP server for coding agents working on Magento Open Source, Mage-OS and Adobe Commerce (Hyvä and Luma).",
+    "type": "magento2-module",
+    "homepage": "https://github.com/brideo/magento-boost",
+    "license": "MIT",
+    "keywords": ["magento", "mage-os", "adobe-commerce", "hyva", "mcp", "ai", "claude", "cursor", "codex"],
+    "authors": [
+        { "name": "UpturnStudio", "homepage": "https://upturnstudio.com.au/" }
+    ],
+    "require": {
+        "php": "~8.2.0||~8.3.0||~8.4.0||~8.5.0",
+        "magento/framework": "*",
+        "symfony/console": "^5.4||^6.0||^7.0",
+        "symfony/process": "^5.4||^6.0||^7.0"
+    },
+    "bin": ["bin/magento-boost"],
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": { "UpturnStudio\\Boost\\": "" }
+    },
+    "extra": {
+        "boost": {
+            "comment": "Third-party packages can ship guidelines and skills in resources/boost/guidelines and resources/boost/skills, exactly like Laravel Boost."
+        }
+    }
+}

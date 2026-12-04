@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * UpturnStudio_Boost
+ *
+ * Browser-logs capture script, developer mode only (the block renders nothing otherwise).
+ * head.additional exists on Luma/Blank and Hyvä alike. Not cacheable="false" on purpose:
+ * that would turn off the full page cache for every page.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="head.additional">
+            <block name="upturnstudio.boost.browser.logger" class="UpturnStudio\Boost\Block\BrowserLogger" before="-"/>
+        </referenceBlock>
+    </body>
+</page>

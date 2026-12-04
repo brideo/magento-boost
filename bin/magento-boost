@@ -1,0 +1,73 @@
+#!/usr/bin/env php
+<?php
+/**
+ * UpturnStudio_Boost - standalone entry point.
+ *
+ * Runs WITHOUT bootstrapping Magento (only Composer's autoloader), so `magento-boost mcp`
+ * keeps working when the Magento application itself is broken: a DI compilation error,
+ * OpenSearch being down, a fatal in a plugin. Tools that need the Magento application
+ * bootstrap it themselves, in a fresh subprocess per call.
+ */
+declare(strict_types=1);
+
+// Nothing may ever reach STDOUT except JSON-RPC when serving MCP: route PHP's own
+// diagnostics to STDERR.
+ini_set('display_errors', 'stderr');
+ini_set('log_errors', '0');
+
+$findRoot = static function (): ?string {
+    $candidates = [];
+    if (($env = getenv('BOOST_MAGENTO_ROOT')) !== false && $env !== '') {
+        $candidates[] = $env;
+    }
+    $candidates[] = getcwd() ?: '.';
+    $candidates[] = __DIR__;
+    if (isset($GLOBALS['_composer_bin_dir'])) {
+        $candidates[] = $GLOBALS['_composer_bin_dir'];
+    }
+    foreach ($candidates as $start) {
+        $dir = realpath($start);
+        while ($dir !== false && $dir !== '' && $dir !== dirname($dir)) {
+            if (is_file($dir . '/app/etc/di.xml') && is_file($dir . '/bin/magento')) {
+                return $dir;
+            }
+            $dir = dirname($dir);
+        }
+    }
+    return null;
+};
+
+$root = $findRoot();
+if ($root === null) {
+    fwrite(STDERR, "magento-boost: could not find the Magento root (a directory containing app/etc/di.xml and bin/magento). Run it from the project root or set BOOST_MAGENTO_ROOT.\n");
+    exit(1);
+}
+
+$autoload = $GLOBALS['_composer_autoload_path'] ?? null;
+if (!is_string($autoload) || !is_file($autoload)) {
+    $vendorDir = 'vendor';
+    if (is_file($root . '/app/etc/vendor_path.php')) {
+        $vendorDir = (string) (require $root . '/app/etc/vendor_path.php');
+    }
+    $autoload = str_starts_with($vendorDir, '/') ? $vendorDir . '/autoload.php' : $root . '/' . $vendorDir . '/autoload.php';
+}
+if (!is_file($autoload)) {
+    fwrite(STDERR, "magento-boost: vendor/autoload.php not found under {$root}. Run composer install first.\n");
+    exit(1);
+}
+require $autoload;
+
+// When installed in app/code, Composer's psr-0 "" => app/code/ fallback finds our classes; this
+// covers custom layouts and symlinked/path repositories too.
+spl_autoload_register(static function (string $class): void {
+    $prefix = 'UpturnStudio\\Boost\\';
+    if (strncmp($class, $prefix, strlen($prefix)) !== 0) {
+        return;
+    }
+    $file = dirname(__DIR__) . '/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+    if (is_file($file)) {
+        require $file;
+    }
+});
+
+exit(\UpturnStudio\Boost\Console\Application::create($root, realpath(__FILE__) ?: __FILE__)->run());
