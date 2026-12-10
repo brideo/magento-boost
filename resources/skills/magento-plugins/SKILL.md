@@ -117,7 +117,7 @@ class ProductRepositoryAddBadge
 - Write an integration test with `#[AppArea('frontend')]` (or the `@magentoAppArea` annotation) for the behaviour.
 - Plugin not called? Check in this order:
   1. Wrong area: the plugin is in `etc/frontend/di.xml` but the call comes from REST, GraphQL, cron or CLI.
-  2. The method is not public, or is called internally via `$this`.
+  2. The method is not public, or is `final` or `static`, or is called through `parent::` or `self::`. A `$this->method()` call still runs plugins, because `$this` is the Interceptor.
   3. The object was created with `new`, or a different implementation of the interface is used.
   4. An earlier `around` plugin returns without calling `$proceed`.
   5. The Interceptor or config cache is stale (see step 5).

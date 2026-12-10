@@ -18,7 +18,7 @@ description: Magento 2 backend architecture rules (DI, plugins, service contract
 - DI configuration: change a constructor `<argument>`, add an `<item>` to an array argument, or declare a `<virtualType>`.
 - Observer: react to an event that already fires. Observers implement `ObserverInterface`, stay thin and delegate to a service.
 - Plugin: change the arguments or result of a public method. Prefer `before`/`after`; use `around` only to wrap or skip the call, and always call `$proceed(...)` unless skipping is the point.
-- Plugins never run on `final`, `static`, `private` or `protected` methods, constructors, internal `$this->method()` calls, or objects built with `new`.
+- Plugins never run on `final`, `static`, `private` or `protected` methods, constructors, `parent::` or `self::` calls, or objects built with `new`. A `$this->method()` call on a public method does run plugins, because `$this` is the generated Interceptor.
 - Give every plugin a unique snake_case `name` and an explicit `sortOrder`. Declare it on the interface to cover all implementations.
 - Preference: only for your own interface's implementation, or as a last resort. Two modules cannot both rewrite one class.
 - Name custom events and observers with a vendor prefix: `acme_export_order_sent`.
