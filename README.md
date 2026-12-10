@@ -116,6 +116,11 @@ Conditions are used in `when:` frontmatter and in `@if()` blocks:
 - **Commands:** `{{ magento:<args> }}`, `{{ composer:<args> }}`, `{{ bin:phpunit <args> }}`, `{{ php:<args> }}`, `{{ boost:<command> }}` (renders `bin/magento boost:<command>` for your environment), `{{ mysql }}`.
 - **Values:** `{{ magento_version }}`, `{{ mage_os_version }}`, `{{ hyva_version }}`, `{{ edition }}`, `{{ environment }}`, `{{ mode }}`, `{{ purpose }}`.
 
+## Roadmap
+
+- **Den support.** Detect [Den](https://github.com/swiftotter/den), SwiftOtter's fork of Warden, and render its commands. Detection and command prefixes should mirror Warden's in `Support/Environment.php`; check Den's project marker and env variable names before copying them.
+- **docker-magento `bin/` helpers.** Render docker-magento commands through the project's own helper scripts (`bin/magento`, `bin/composer`, `bin/cli`) instead of raw `docker compose exec -T phpfpm …`, so they match docker-magento's own AGENTS.md.
+
 ## Security
 
 - **Development only.** The browser-logs endpoint and script exist only in developer mode.
